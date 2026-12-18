@@ -32,13 +32,13 @@ tr.best td{background:#eef6ff}.tot{font-weight:700;color:#2b59ff}
    <div><label>정렬</label><select id="sort"><option value="asc">보험료 낮은 순</option><option value="desc">보험료 높은 순</option></select></div>
 </div>
 <div style="margin-top:12px">
- <span class="chk"><input type="checkbox" id="k1" checked disabled> 급여(기본)</span>
- <span class="chk"><input type="checkbox" id="k2" checked> <span id="n2">비급여 특약</span></span>
- <span class="chk"><input type="checkbox" id="k3" checked> <span id="n3">특약</span></span>
+ <span class="chk"><input type="checkbox" id="k1" checked disabled> 기본형(급여) 필수</span>
+ <span class="chk"><input type="checkbox" id="k2" checked> <span id="n2">중증 비급여 특약(특약1)</span></span>
+ <span class="chk"><input type="checkbox" id="k3" checked> <span id="n3">비중증 비급여 특약(특약2)</span></span>
 </div></div>
 
 <div class="panel sum" id="sum"></div>
-<div class="panel"><table><thead><tr><th>#</th><th>보험사</th><th>상품</th><th>급여</th><th id="h2">비급여</th><th id="h3">특약</th><th>월 합계</th><th>기준일</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="panel"><table><thead><tr><th>#</th><th>보험사</th><th>상품</th><th>급여</th><th id="h2">중증 비급여(특약1)</th><th id="h3">비중증 비급여(특약2)</th><th>월 합계</th><th>기준일</th></tr></thead><tbody id="tb"></tbody></table></div>
 <div style="text-align:center;margin:0 0 14px"><button id="more" style="padding:10px 22px;border:0;border-radius:8px;background:#2b59ff;color:#fff;font-size:15px;cursor:pointer"></button></div>
 <div class="panel note" id="note"></div>
 </div>
@@ -51,8 +51,7 @@ document.querySelectorAll('#sex button').forEach(b=>b.onclick=()=>{document.quer
 function render(){
  const age=Math.max(0,Math.min(99,parseInt($('age').value)||0)),gen='5';
  const use2=$('k2').checked,use3=$('k3').checked;
- if(gen==='5'){$('n2').textContent='질병·상해 비급여';$('n3').textContent='3대 비급여(특약2: 도수·주사·MRI)'}else{$('n2').textContent='질병·상해 비급여';$('n3').textContent='3대 비급여(도수·주사·MRI)'}
- $('h2').textContent=gen==='5'?'특약1':'비급여';$('h3').textContent=gen==='5'?'특약2':'3대비급여';
+ $('h2').textContent='중증 비급여(특약1)';$('h3').textContent='비중증 비급여(특약2)';
  let L=SILSON.filter(p=>p.g===gen&&p.a[age]).map(p=>{const a=p.a[age],c1=a.c1[sex],c2=use2?a.c2[sex]:0,c3=use3?a.c3[sex]:0;return{p,c1,c2,c3,tot:c1+c2+c3,old:p.d<'20251219'}});
  L=L.filter(x=>x.c1>0);
  L=L.filter(x=>!/다이렉트|CM/.test(x.p.n));
@@ -63,7 +62,7 @@ function render(){
   $('sum').innerHTML=`<b>${age}세 ${sex?'여':'남'}성 · 5세대 · 일반 가입</b><br>${$('sort').value==='desc'?'가장 비쌈: <b>'+l.p.c+'</b> '+fmt(l.tot):'가장 저렴: <b>'+f.p.c+'</b> '+fmt(f.tot)}원`+(SHOW?` · ${$('sort').value==='desc'?'가장 저렴: '+f.p.c+' '+fmt(f.tot):'가장 비쌈: '+l.p.c+' '+fmt(l.tot)}원 (차이 ${fmt(l.tot-f.tot)}원, ${(l.tot/f.tot).toFixed(1)}배) · 평균 ${fmt(avg)}원`:'')}
  else $('sum').textContent='해당 조건의 데이터가 없어요.';
  $('more').style.display=L.length>3?'':'none';$('more').textContent=SHOW?'접기 ▲':`나머지 ${L.length-3}개 상품 보기 ▼`;
- $('note').innerHTML='※ 공시된 <b>기준 보험료(참고용)</b>이며, 실제 가입 보험료는 심사·가입 시점·직업·보험사 정책에 따라 달라질 수 있습니다.<br>※ 실손보험은 <b>갱신형</b>이라 나이가 들면 보험료가 오릅니다. 가입 전 약관과 상품설명서를 확인하세요.<br>※ 보험사별 기준일이 다르며, 같은 상품명 안에서 최신 기준일 자료만 사용했습니다. 이 화면은 특정 상품을 추천하는 것이 아닙니다.<br>※ 출처: 금융위원회_실손보험정보(공공데이터포털)';
+ $('note').innerHTML='※ 5세대는 <b>기본형(급여)</b>에 <b>중증 비급여(특약1)</b>·<b>비중증 비급여(특약2)</b>를 선택해 가입합니다. 합계는 위에서 체크한 구성의 합이며, 특약1에는 중증 3대 비급여, 특약2에는 자기공명영상(MRI) 진단이 포함됩니다. 도수치료·체외충격파·비급여 주사는 비중증 보장(특약2)에서 제외됩니다.<br>※ 공시된 <b>기준 보험료(참고용)</b>이며, 실제 가입 보험료는 심사·가입 시점·직업·보험사 정책에 따라 달라질 수 있습니다.<br>※ 실손보험은 <b>갱신형</b>이라 나이가 들면 보험료가 오릅니다. 가입 전 약관과 상품설명서를 확인하세요.<br>※ 보험사별 기준일이 다르며, 같은 상품명 안에서 최신 기준일 자료만 사용했습니다. 이 화면은 특정 상품을 추천하는 것이 아닙니다.<br>※ 출처: 금융위원회_실손보험정보(공공데이터포털)';
 }
 $('more').onclick=()=>{SHOW=!SHOW;render()};
 render();
